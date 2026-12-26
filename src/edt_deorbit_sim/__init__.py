@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from edt-deorbit-sim!")
+"""edt-deorbit-sim: screening simulator for electrodynamic tether (EDT) deorbit of LEO spacecraft."""
