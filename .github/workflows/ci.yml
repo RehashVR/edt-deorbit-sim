@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.11
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Run ruff check
+        run: uv run ruff check .
+
+      - name: Run pytest
+        run: uv run pytest
+
+      - name: Run EDT trade-study sweep
+        run: uv run python examples/edt_sweep.py
+
+      - name: CLI smoke tests
+        run: |
+          uv run edt-deorbit-sim --config configs/default_bare_edt_leo.yaml
+          set +e
+          uv run edt-deorbit-sim --config configs/default_bare_edt_leo.yaml --passive
+          rc=$?
+          set -e
+          test "$rc" -eq 1
